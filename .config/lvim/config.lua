@@ -154,6 +154,20 @@ lvim.plugins = {
     end }, 
 }
 
+lvim.lsp.automatic_configuration.skipped_servers = { "clangd" }
+
+require("lvim.lsp.manager").setup("clangd", {
+    cmd = {
+        vim.fn.stdpath("data") .. "/mason/bin/clangd",
+        "--background-index",
+        "--clang-tidy",
+        "--fallback-style=llvm",
+    },
+    init_options = {
+        fallbackFlags = { "-std=c++20" },
+    },
+})
+
 -- colorscheme at launch
 -- vim.cmd("color gruvbox-material")
 -- vim.cmd("color paper")

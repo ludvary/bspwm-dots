@@ -74,3 +74,6 @@ map <Return> follow
 
 # Go back to previous position after following a link
 map b navigate previous
+
+set synctex true
+set synctex-editor-command "emacsclient -n +%{line} %{input}"

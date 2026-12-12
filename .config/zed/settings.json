@@ -133,7 +133,7 @@
     "theme": {
         "mode": "dark",
         "light": "One Light",
-        "dark": "Gruvbox Dark Hard",
+        "dark": "Vermeil Amber",
     },
     "theme_overrides": {
         "Gruvbox Dark Hard": {

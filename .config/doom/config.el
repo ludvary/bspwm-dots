@@ -24,6 +24,11 @@
       doom-symbol-font (font-spec :family "JetBrainsMono Nerd Font" :size 16)
       doom-serif-font (font-spec :family "JetBrainsMono Nerd Font" :size 16))
 
+;; Emacs server, so Zathura (and anything else) can talk to Emacs via emacsclient
+(require 'server)
+(unless (server-running-p)
+  (server-start))
+
 ;; Remap 'Ctrl + /' to toggle comments
 (map! :nv "C-/" #'evilnc-comment-or-uncomment-lines)
 (map! :nv "C-_" #'evilnc-comment-or-uncomment-lines)
@@ -75,7 +80,8 @@
 
 ;; (setq doom-theme 'doom-peacock)
 ;; (setq doom-theme 'doom-gruvbox)
-(setq doom-theme 'ember)
+;; (setq doom-theme 'ember)
+(setq doom-theme 'vermeil-cream)
 
 ;; If you use `org' and don't want your org files in the default location below,
 ;; change `org-directory'. It must be set before org loads!
@@ -211,36 +217,60 @@
 ;;   :config
 ;;   (auctex-latexmk-setup))
 
+;; Comment tags: bold + tinted background, only inside comments and strings
+(after! hl-todo
+  (setq hl-todo-keyword-faces
+        '(
+          ("NOTE"        . (:foreground "#a0cae7" :background "#293034" :weight bold))
+          ("TODO"        . (:foreground "#a0cae7" :background "#293034" :weight bold))
+          ("BUG"         . (:foreground "#ff6347" :background "#3a1d17" :weight bold))
+          ("FIX"         . (:foreground "#f7a062" :background "#39281c" :weight bold))
+          ("FIXME"       . (:foreground "#f7a062" :background "#39281c" :weight bold))
+          ("VERIFY"      . (:foreground "#f0e2a9" :background "#383429" :weight bold))
+          ("CHECK"       . (:foreground "#f0e2a9" :background "#383429" :weight bold))
+          ("PERF"        . (:foreground "#b0af6f" :background "#2c2b1f" :weight bold))
+          ("PERFORMANCE" . (:foreground "#b0af6f" :background "#2c2b1f" :weight bold)))))
+
+;;; ---------------------------------------------------------------------------
+;;; LaTeX: compile with latexmk on every save, view in Zathura, SyncTeX both ways
+;;;
+;;; Every save runs the equivalent of
+;;;   latexmk -pdf -synctex=1 -interaction=nonstopmode -file-line-error -shell-escape FILE
+;;; so you no longer need latexmk -pvc in a terminal.
+;;;   C-c C-v      jump from the cursor to the same spot in Zathura
+;;;   Ctrl+click   in Zathura jumps back here (needs zathurarc set up)
+;;;   C-c C-l      show the latexmk output if something breaks
+;;;   C-c `        jump to the next LaTeX error
+
 (use-package! auctex-latexmk
-  :after tex
+  :after latex
+  :init
+  ;; Use TeX-PDF-mode to decide on -pdf
+  (setq auctex-latexmk-inherit-TeX-PDF-mode t)
   :config
   (auctex-latexmk-setup))
 
-
 (after! tex
-  (setq TeX-source-correlate-method 'synctex
-        TeX-view-program-selection '((output-pdf "Zathura"))
+  (setq TeX-PDF-mode t                          ; -> latexmk -pdf
+        TeX-source-correlate-method 'synctex
         TeX-source-correlate-start-server t
+        TeX-view-program-selection '((output-pdf "Zathura"))
         TeX-save-query nil
-        TeX-show-compilation t
-         TeX-command-default "LatexMk") 
+        TeX-show-compilation nil))              ; don't pop up the log on every save
 
-  ;; Start Emacs server if not already started
-  (server-start)
+(defun +my/latex-compile-on-save-h ()
+  "Run LatexMk on the master file.
+If a previous run is still going, kill it and start over so the PDF
+always reflects the latest save."
+  (let ((TeX-kill-process-without-query t))
+    (TeX-command "LatexMk" #'TeX-master-file -1)))
 
-(after! tex
-  (setq TeX-command-list
-        '(("LatexMk" "latexmk -pdf -synctex=1 %s"
-           TeX-run-TeX nil t
-           :help "Run LatexMk")))
-
-  (setq TeX-command-default "LatexMk"))
-
-
-
-
-  (add-hook 'LaTeX-mode-hook #'TeX-auto-compile-mode)
-  (add-hook 'LaTeX-mode-hook #'TeX-source-correlate-mode))
+(add-hook! 'LaTeX-mode-hook
+  (defun +my/latex-setup-h ()
+    (TeX-source-correlate-mode 1)                       ; -> -synctex=1
+    (setq-local TeX-command-default "LatexMk")
+    (setq-local TeX-command-extra-options "-shell-escape")
+    (add-hook 'after-save-hook #'+my/latex-compile-on-save-h nil t)))
 
 
 (after! company
@@ -295,3 +325,28 @@
     (rust . t)
     )
   )
+ 
+;; emacsclient (e.g. Zathura Ctrl+click): reuse a window already showing the file, in any frame
+(setq server-window
+      (lambda (buf)
+        (pop-to-buffer buf '((display-buffer-reuse-window display-buffer-same-window)
+                             (reusable-frames . visible)))))
+
+;; ---------------------------------------------------------------------------
+;; Global indentation: 4 spaces everywhere
+;; ---------------------------------------------------------------------------
+
+(setq-default tab-width 4
+              standard-indent 4
+              indent-tabs-mode nil)
+
+;; Programming modes
+(setq-default c-basic-offset 4
+              c-ts-mode-indent-offset 4
+              js-indent-level 4
+              typescript-indent-level 4
+              python-indent-offset 4
+              css-indent-offset 4
+              sh-basic-offset 4
+              ruby-indent-level 4
+              rust-indent-offset 4)

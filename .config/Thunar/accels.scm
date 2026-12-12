@@ -20,7 +20,6 @@
 ; (gtk_accel_path "<Actions>/ThunarActionManager/open" "<Primary>o")
 ; (gtk_accel_path "<Actions>/ThunarStandardView/sort-ascending" "")
 ; (gtk_accel_path "<Actions>/ThunarWindow/toggle-split-view" "F3")
-; (gtk_accel_path "<Actions>/ThunarBookmarks/796e96a1a790101b5e75df889dd2ad84" "")
 ; (gtk_accel_path "<Actions>/ThunarActionManager/copy-2" "<Primary>Insert")
 ; (gtk_accel_path "<Actions>/ThunarBookmarks/2b5e97daad2e5afb4d5fb4613251f9ab" "")
 ; (gtk_accel_path "<Actions>/ThunarActionManager/trash-delete" "Delete")

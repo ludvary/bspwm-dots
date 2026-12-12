@@ -31,8 +31,8 @@ setopt appendhistory
 # alias la='ls -a' alias lla='ls -la'
 # alias lt='ls --tree'
 
-alias ls="eza --icons"
-alias ll="eza --long --no-filesize --no-user --time-style=long-iso --icons"
+# alias ls="eza --icons"
+# alias ll="eza --long --no-filesize --no-user --time-style=long-iso --icons"
 alias yz=yazi
 
 
