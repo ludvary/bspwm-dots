@@ -24,6 +24,12 @@
       doom-symbol-font (font-spec :family "JetBrainsMono Nerd Font" :size 16)
       doom-serif-font (font-spec :family "JetBrainsMono Nerd Font" :size 16))
 
+;; (setq doom-font (font-spec :family "Maple Mono NF" :size 18)
+;;       doom-variable-pitch-font (font-spec :family "JetBrainsMono Nerd Font" :size 18)
+;;       doom-big-font (font-spec :family "JetBrainsMono Nerd Font " :size 22)
+;;       doom-symbol-font (font-spec :family "Maple Mono NF " :size 18)
+;;       doom-serif-font (font-spec :family "JetBrainsMono Nerd Font" :size 18))
+
 ;; Emacs server, so Zathura (and anything else) can talk to Emacs via emacsclient
 (require 'server)
 (unless (server-running-p)

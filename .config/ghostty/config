@@ -263,7 +263,9 @@ palette = 15=#ebdbb2
 window-theme = ghostty
 window-decoration = none
 font-family = "Martian Mono"
-font-size = 12.5
+# font-family = Maple Mono NF
+font-feature = +calt, +cv01, +ss01, +zero
+font-size = 15
 adjust-cell-height = 30%
 
 # Mouse
